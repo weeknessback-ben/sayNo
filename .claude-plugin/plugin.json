@@ -1,0 +1,6 @@
+{
+  "name": "sayno",
+  "version": "0.1.0",
+  "description": "Reversible keyed masking for AI agents: skills that teach the model to work with sayNo tokens, plus the engagement workflow.",
+  "skills": "./skills/"
+}

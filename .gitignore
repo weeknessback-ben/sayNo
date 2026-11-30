@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+*.egg-info/
+# never commit engagement material
+.sayno/
+master.key
+vault.db
+audit.log

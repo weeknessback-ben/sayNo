@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sayno"
+version = "0.1.0"
+description = "Reversible keyed masking so AI agents can reason over sensitive content without seeing it."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["cryptography>=42"]
+keywords = ["privacy", "pseudonymization", "masking", "llm", "proxy", "pentest", "dlp"]
+
+[project.scripts]
+sayno = "sayno.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sayno"]

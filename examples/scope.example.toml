@@ -1,0 +1,31 @@
+# sayNo engagement scope. Everything listed under [scope] is censored before
+# any text reaches the model. Fill it BEFORE masking anything: the scope list is
+# the most reliable detector you have, because you already know the client.
+
+[scope]
+# Domains: the domain and all of its subdomains are masked, structure preserved:
+#   api.client.co.id -> api.d-3f9a2c1d.masked.invalid
+domains = []            # e.g. ["client.co.id", "client-internal.net"]
+
+# Networks in scope. With policy.mask_all_ipv4 = true (default) every IPv4 is
+# masked anyway; cidrs are still used by the verifier for decoded content.
+cidrs = []              # e.g. ["10.20.0.0/16", "203.0.113.0/24"]
+
+# Names and identifiers (case-insensitive). Terms of 5+ characters also match
+# inside longer words; shorter ones match whole words only.
+people = []             # e.g. ["Budi Santoso"]
+orgs = []               # e.g. ["PT Client Indonesia", "ClientCo"]
+terms = []              # project code names, internal hostnames, usernames, ...
+
+[allow]
+# Never masked (public infrastructure, your own tooling).
+domains = []            # e.g. ["github.com", "status.client.co.id"] (only exempts hosts MORE specific than a scope domain)
+cidrs = []              # e.g. ["192.168.56.0/24"]
+terms = []
+
+[policy]
+mask_all_ipv4 = true    # false = only IPs inside scope.cidrs
+mask_all_ipv6 = true
+mask_all_emails = true  # false = only e-mails under scope.domains
+images = "block"        # "block" (images cannot be masked) or "allow"
+# generic_labels = ["www", "api", ...]   # subdomain labels kept readable

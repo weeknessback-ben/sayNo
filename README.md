@@ -74,11 +74,25 @@ sayno destroy acme-2026 --yes                         # end of engagement
 - `GET …/models` is passed through. **Every other route is refused** (fail-closed).
 - Binds to loopback only.
 
+### Run as a service (systemd user unit)
+
+```bash
+cp contrib/systemd/sayno@.service ~/.config/systemd/user/
+printf 'SAYNO_UPSTREAM=https://api.example.com/v1\nSAYNO_PORT=18950\n' > ~/.sayno/engagements/<eng>/serve.env
+chmod 600 ~/.sayno/engagements/<eng>/serve.env
+systemctl --user daemon-reload && systemctl --user enable --now sayno@<eng>
+```
+
+Run one instance per engagement, each on its own port.
+
 ### OpenHands / Agent Canvas
 
-1. Run `sayno serve <engagement> --upstream <your provider base URL>`.
-2. Create an LLM profile with the same model and key, but base URL `http://127.0.0.1:18950/v1`, and use it only for engagement conversations.
-3. Install the skills: `skills/mask-aware` (how the model treats tokens) and `skills/sayno-engagement` (operator workflow). The repo root is also a Claude Code / OpenHands plugin (`.claude-plugin/plugin.json`, `skills/`).
+1. Run the proxy for the engagement (service above).
+2. **LLM profile**: copy your working profile in `~/.openhands/profiles/` to `<name>-masked.json` and change only `base_url` to `http://127.0.0.1:<port>/v1`. The encrypted API key, model and settings stay the same.
+3. **Agent profile**: create one (for example `masked`) whose `llm_profile_ref` is the masked LLM profile and whose `system_message_suffix` contains the `mask-aware` rules, so they are always active. Start engagement conversations with this agent profile.
+4. Install the skills (`skills/mask-aware`, `skills/sayno-engagement`), for example with the OpenHands SDK `install_skill(<path>)`. The repo root is also a Claude Code / OpenHands plugin (`.claude-plugin/plugin.json`, `skills/`).
+
+Verified end-to-end with Agent Canvas 1.46 / agent-server 1.64.1. The agent read a file containing an internal IP, e-mail and password, the model only ever received tokens (confirmed in `audit.log`), and the agent's terminal command ran with the real IP because the proxy restores tool-call arguments.
 
 ## Skills
 
